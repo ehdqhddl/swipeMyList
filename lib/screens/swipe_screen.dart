@@ -329,7 +329,12 @@ class _SwipeScreenState extends State<SwipeScreen> {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.divider,
+                  foregroundColor: AppColors.textPrimary,
+                  elevation: 0,
+                ),
                 onPressed: () => Navigator.pop(context),
                 child: Text(l10n.backToList),
               ),
