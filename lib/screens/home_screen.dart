@@ -52,59 +52,47 @@ class HomeScreen extends StatelessWidget {
   void _showLanguageDialog(BuildContext context) {
     final localeProvider = context.read<LocaleProvider>();
     final current = localeProvider.locale;
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        decoration: const BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.divider,
-                  borderRadius: BorderRadius.circular(2),
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        backgroundColor: AppColors.card,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Language / 언어',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Language / 언어',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+              const SizedBox(height: 16),
+              _LangOption(
+                flag: '🇰🇷',
+                label: '한국어',
+                isSelected: current.languageCode == 'ko',
+                onTap: () {
+                  localeProvider.setLocale(const Locale('ko'));
+                  Navigator.pop(ctx);
+                },
               ),
-            ),
-            const SizedBox(height: 16),
-            _LangOption(
-              flag: '🇰🇷',
-              label: '한국어',
-              isSelected: current.languageCode == 'ko',
-              onTap: () {
-                localeProvider.setLocale(const Locale('ko'));
-                Navigator.pop(ctx);
-              },
-            ),
-            const SizedBox(height: 8),
-            _LangOption(
-              flag: '🇺🇸',
-              label: 'English',
-              isSelected: current.languageCode == 'en',
-              onTap: () {
-                localeProvider.setLocale(const Locale('en'));
-                Navigator.pop(ctx);
-              },
-            ),
-          ],
+              const SizedBox(height: 8),
+              _LangOption(
+                flag: '🇺🇸',
+                label: 'English',
+                isSelected: current.languageCode == 'en',
+                onTap: () {
+                  localeProvider.setLocale(const Locale('en'));
+                  Navigator.pop(ctx);
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -495,30 +483,18 @@ class _GroupCard extends StatelessWidget {
 
   void _showOptionsSheet(BuildContext context, String groupId) {
     final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet(
+    final provider = context.read<ListProvider>();
+    final group = provider.getGroup(groupId);
+    showDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final provider = ctx.read<ListProvider>();
-        final group = provider.getGroup(groupId);
-        return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-          ),
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        backgroundColor: AppColors.card,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.divider,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
               ListTile(
                 leading: Container(
                   width: 40,
@@ -541,7 +517,6 @@ class _GroupCard extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 8),
               ListTile(
                 leading: Container(
                   width: 40,
@@ -574,16 +549,14 @@ class _GroupCard extends StatelessWidget {
                       ],
                     ),
                   ).then((confirmed) {
-                    if (confirmed == true) {
-                      provider.deleteGroup(groupId);
-                    }
+                    if (confirmed == true) provider.deleteGroup(groupId);
                   });
                 },
               ),
             ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -597,12 +570,13 @@ class _CreateGroupSheet extends StatefulWidget {
 
 class _CreateGroupSheetState extends State<_CreateGroupSheet> {
   final _nameController = TextEditingController();
-  final _emojiController = TextEditingController(text: '📝');
+  String _selectedEmoji = '📝';
+
+  static const _emojiList = ['📝', '✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯'];
 
   @override
   void dispose() {
     _nameController.dispose();
-    _emojiController.dispose();
     super.dispose();
   }
 
@@ -616,15 +590,16 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
         children: [
           Row(
             children: [
-              SizedBox(
-                width: 70,
-                child: TextField(
-                  controller: _emojiController,
-                  decoration: const InputDecoration(),
-                  style: const TextStyle(fontSize: 24),
-                  textAlign: TextAlign.center,
-                  maxLength: 2,
-                  buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.accent.withValues(alpha: 0.3), width: 1.5),
+                ),
+                child: Center(
+                  child: Text(_selectedEmoji, style: const TextStyle(fontSize: 30)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -642,30 +617,29 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: ['✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯']
+            children: _emojiList
                 .map((e) => GestureDetector(
-                      onTap: () =>
-                          setState(() => _emojiController.text = e),
+                      onTap: () => setState(() => _selectedEmoji = e),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: _emojiController.text == e
+                          color: _selectedEmoji == e
                               ? AppColors.accent.withValues(alpha: 0.15)
                               : AppColors.divider,
                           borderRadius: BorderRadius.circular(12),
-                          border: _emojiController.text == e
+                          border: _selectedEmoji == e
                               ? Border.all(color: AppColors.accent, width: 2)
                               : null,
                         ),
                         child: Center(
-                            child: Text(e,
-                                style: const TextStyle(fontSize: 22))),
+                          child: Text(e, style: const TextStyle(fontSize: 22)),
+                        ),
                       ),
                     ))
                 .toList(),
@@ -686,9 +660,7 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
   void _create() {
     final name = _nameController.text.trim();
     if (name.isEmpty) return;
-    context
-        .read<ListProvider>()
-        .addGroup(name, _emojiController.text.trim().isEmpty ? '📝' : _emojiController.text.trim());
+    context.read<ListProvider>().addGroup(name, _selectedEmoji);
     Navigator.pop(context);
   }
 }
@@ -703,20 +675,21 @@ class _EditGroupSheet extends StatefulWidget {
 
 class _EditGroupSheetState extends State<_EditGroupSheet> {
   late final TextEditingController _nameController;
-  late final TextEditingController _emojiController;
+  late String _selectedEmoji;
+
+  static const _emojiList = ['📝', '✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯'];
 
   @override
   void initState() {
     super.initState();
     final group = context.read<ListProvider>().getGroup(widget.groupId);
     _nameController = TextEditingController(text: group.name);
-    _emojiController = TextEditingController(text: group.emoji);
+    _selectedEmoji = _emojiList.contains(group.emoji) ? group.emoji : _emojiList.first;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _emojiController.dispose();
     super.dispose();
   }
 
@@ -730,15 +703,16 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
         children: [
           Row(
             children: [
-              SizedBox(
-                width: 70,
-                child: TextField(
-                  controller: _emojiController,
-                  decoration: const InputDecoration(),
-                  style: const TextStyle(fontSize: 24),
-                  textAlign: TextAlign.center,
-                  maxLength: 2,
-                  buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.accent.withValues(alpha: 0.3), width: 1.5),
+                ),
+                child: Center(
+                  child: Text(_selectedEmoji, style: const TextStyle(fontSize: 30)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -751,6 +725,33 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _emojiList
+                .map((e) => GestureDetector(
+                      onTap: () => setState(() => _selectedEmoji = e),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: _selectedEmoji == e
+                              ? AppColors.accent.withValues(alpha: 0.15)
+                              : AppColors.divider,
+                          borderRadius: BorderRadius.circular(12),
+                          border: _selectedEmoji == e
+                              ? Border.all(color: AppColors.accent, width: 2)
+                              : null,
+                        ),
+                        child: Center(
+                          child: Text(e, style: const TextStyle(fontSize: 22)),
+                        ),
+                      ),
+                    ))
+                .toList(),
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -768,11 +769,7 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
   void _save() {
     final name = _nameController.text.trim();
     if (name.isEmpty) return;
-    context.read<ListProvider>().updateGroup(
-          widget.groupId,
-          name,
-          _emojiController.text.trim().isEmpty ? '📝' : _emojiController.text.trim(),
-        );
+    context.read<ListProvider>().updateGroup(widget.groupId, name, _selectedEmoji);
     Navigator.pop(context);
   }
 }
