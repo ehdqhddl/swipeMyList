@@ -1,0 +1,49 @@
+{
+  "@@locale": "en",
+  "appTitle": "SwipeMyList",
+  "newList": "New List",
+  "listName": "List Name",
+  "listNameHint": "e.g. Tokyo Trip Packing",
+  "emoji": "Emoji",
+  "emojiHint": "e.g. ✈️",
+  "create": "Create",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "reset": "Reset All",
+  "resetConfirm": "Reset all items to unchecked?",
+  "resetConfirmYes": "Yes, Reset",
+  "addItem": "Add Item",
+  "itemNameHint": "Item name...",
+  "add": "Add",
+  "swipeRight": "Done",
+  "swipeLeft": "Later",
+  "swipeUp": "Delete",
+  "allDone": "All Done!",
+  "noItems": "No items yet.\nTap + to add items.",
+  "noLists": "No lists yet.\nTap + to create your first list.",
+  "progress": "{done}/{total} done",
+  "@progress": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "deleteListConfirm": "Delete this list?",
+  "deleteItemConfirm": "Delete this item?",
+  "yes": "Yes",
+  "no": "No",
+  "listView": "List View",
+  "swipeMode": "Swipe Mode",
+  "editList": "Edit List",
+  "save": "Save",
+  "congratulations": "Congratulations! 🎉",
+  "allItemsDone": "All items completed!",
+  "pendingItems": "Pending items will return to the end",
+  "deleteListTitle": "Delete List",
+  "deleteListMessage": "Are you sure you want to delete \"{name}\"?",
+  "@deleteListMessage": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
+}

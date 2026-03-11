@@ -1,0 +1,49 @@
+{
+  "@@locale": "ko",
+  "appTitle": "스와이프 마이 리스트",
+  "newList": "새 리스트",
+  "listName": "리스트 이름",
+  "listNameHint": "예: 도쿄 여행 짐싸기",
+  "emoji": "이모지",
+  "emojiHint": "예: ✈️",
+  "create": "만들기",
+  "cancel": "취소",
+  "delete": "삭제",
+  "reset": "전체 초기화",
+  "resetConfirm": "모든 항목을 미완료로 초기화할까요?",
+  "resetConfirmYes": "네, 초기화",
+  "addItem": "항목 추가",
+  "itemNameHint": "항목 이름...",
+  "add": "추가",
+  "swipeRight": "완료",
+  "swipeLeft": "나중에",
+  "swipeUp": "삭제",
+  "allDone": "모두 완료!",
+  "noItems": "항목이 없어요.\n+ 버튼을 눌러 추가해보세요.",
+  "noLists": "리스트가 없어요.\n+ 버튼을 눌러 첫 리스트를 만들어보세요.",
+  "progress": "{done}/{total} 완료",
+  "@progress": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "deleteListConfirm": "이 리스트를 삭제할까요?",
+  "deleteItemConfirm": "이 항목을 삭제할까요?",
+  "yes": "네",
+  "no": "아니요",
+  "listView": "목록 보기",
+  "swipeMode": "스와이프 모드",
+  "editList": "리스트 편집",
+  "save": "저장",
+  "congratulations": "축하해요! 🎉",
+  "allItemsDone": "모든 항목을 완료했어요!",
+  "pendingItems": "보류 항목은 뒤로 돌아가요",
+  "deleteListTitle": "리스트 삭제",
+  "deleteListMessage": "\"{name}\"을(를) 삭제할까요?",
+  "@deleteListMessage": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
+}
