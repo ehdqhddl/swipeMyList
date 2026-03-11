@@ -386,7 +386,7 @@ class _GroupCard extends StatelessWidget {
                 ),
               );
             },
-            onLongPress: () => _showEditSheet(context, group.id),
+            onLongPress: () => _showOptionsSheet(context, group.id),
             child: Container(
               margin: const EdgeInsets.only(bottom: 14),
               decoration: BoxDecoration(
@@ -493,12 +493,97 @@ class _GroupCard extends StatelessWidget {
     );
   }
 
-  void _showEditSheet(BuildContext context, String groupId) {
+  void _showOptionsSheet(BuildContext context, String groupId) {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => _EditGroupSheet(groupId: groupId),
+      builder: (ctx) {
+        final provider = ctx.read<ListProvider>();
+        final group = provider.getGroup(groupId);
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.divider,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 20),
+              ListTile(
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.edit_rounded, color: AppColors.accent, size: 20),
+                ),
+                title: Text(l10n.editList, style: const TextStyle(fontWeight: FontWeight.w600)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => _EditGroupSheet(groupId: groupId),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.swipeUp.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.delete_rounded, color: AppColors.swipeUp, size: 20),
+                ),
+                title: Text(l10n.delete, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.swipeUp)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  showDialog<bool>(
+                    context: context,
+                    builder: (dCtx) => AlertDialog(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      title: Text(l10n.deleteListTitle),
+                      content: Text(l10n.deleteListMessage(group.name)),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dCtx, false),
+                          child: Text(l10n.no),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(dCtx, true),
+                          child: Text(l10n.delete, style: const TextStyle(color: AppColors.swipeUp)),
+                        ),
+                      ],
+                    ),
+                  ).then((confirmed) {
+                    if (confirmed == true) {
+                      provider.deleteGroup(groupId);
+                    }
+                  });
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -535,7 +620,7 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
                 width: 70,
                 child: TextField(
                   controller: _emojiController,
-                  decoration: InputDecoration(labelText: l10n.emoji),
+                  decoration: const InputDecoration(),
                   style: const TextStyle(fontSize: 24),
                   textAlign: TextAlign.center,
                   maxLength: 2,
@@ -649,7 +734,7 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
                 width: 70,
                 child: TextField(
                   controller: _emojiController,
-                  decoration: InputDecoration(labelText: l10n.emoji),
+                  decoration: const InputDecoration(),
                   style: const TextStyle(fontSize: 24),
                   textAlign: TextAlign.center,
                   maxLength: 2,
