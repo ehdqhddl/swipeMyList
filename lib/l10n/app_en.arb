@@ -45,5 +45,20 @@
     "placeholders": {
       "name": {"type": "String"}
     }
-  }
+  },
+  "remaining": "{count} left",
+  "@remaining": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "pendingBadge": "Pending",
+  "languageSettings": "Language",
+  "listCount": "{count} {count, plural, =1{list} other{lists}}",
+  "@listCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noListsYet": "Create your first list"
 }

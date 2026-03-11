@@ -307,6 +307,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to delete \"{name}\"?'**
   String deleteListMessage(String name);
+
+  /// No description provided for @remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String remaining(int count);
+
+  /// No description provided for @pendingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pendingBadge;
+
+  /// No description provided for @languageSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageSettings;
+
+  /// No description provided for @listCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {count, plural, =1{list} other{lists}}'**
+  String listCount(int count);
+
+  /// No description provided for @noListsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first list'**
+  String get noListsYet;
 }
 
 class _AppLocalizationsDelegate

@@ -116,4 +116,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String deleteListMessage(String name) {
     return 'Are you sure you want to delete \"$name\"?';
   }
+
+  @override
+  String remaining(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get pendingBadge => 'Pending';
+
+  @override
+  String get languageSettings => 'Language';
+
+  @override
+  String listCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'lists',
+      one: 'list',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String get noListsYet => 'Create your first list';
 }

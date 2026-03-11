@@ -116,4 +116,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String deleteListMessage(String name) {
     return '\"$name\"을(를) 삭제할까요?';
   }
+
+  @override
+  String remaining(int count) {
+    return '$count개 남음';
+  }
+
+  @override
+  String get pendingBadge => '보류';
+
+  @override
+  String get languageSettings => '언어 설정';
+
+  @override
+  String listCount(int count) {
+    return '$count개의 리스트';
+  }
+
+  @override
+  String get noListsYet => '첫 리스트를 만들어보세요';
 }

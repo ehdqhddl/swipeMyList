@@ -45,5 +45,20 @@
     "placeholders": {
       "name": {"type": "String"}
     }
-  }
+  },
+  "remaining": "{count}개 남음",
+  "@remaining": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "pendingBadge": "보류",
+  "languageSettings": "언어 설정",
+  "listCount": "{count}개의 리스트",
+  "@listCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noListsYet": "첫 리스트를 만들어보세요"
 }

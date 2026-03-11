@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/list_provider.dart';
+import '../providers/locale_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/circular_progress_widget.dart';
 import 'swipe_screen.dart';
@@ -10,82 +12,97 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final groups = context.watch<ListProvider>().groups;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SwipeMyList'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.language_rounded),
-            onPressed: () => _showLanguageDialog(context),
-            tooltip: '언어 설정',
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          _HomeHeader(
+            listCount: groups.length,
+            l10n: l10n,
+            onLanguageTap: () => _showLanguageDialog(context),
+          ),
+          Expanded(
+            child: groups.isEmpty
+                ? _EmptyState(l10n: l10n)
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                    itemCount: groups.length,
+                    itemBuilder: (context, index) {
+                      final group = groups[index];
+                      return _GroupCard(
+                        key: ValueKey(group.id),
+                        groupId: group.id,
+                      );
+                    },
+                  ),
           ),
         ],
       ),
-      body: Consumer<ListProvider>(
-        builder: (context, provider, _) {
-          final groups = provider.groups;
-          if (groups.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('📋', style: TextStyle(fontSize: 64)),
-                  const SizedBox(height: 16),
-                  Text(
-                    '리스트가 없어요.\n+ 버튼을 눌러 첫 리스트를 만들어보세요.',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      color: AppColors.textSecondary,
-                      height: 1.6,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            );
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-            itemCount: groups.length,
-            itemBuilder: (context, index) {
-              final group = groups[index];
-              return _GroupCard(
-                key: ValueKey(group.id),
-                groupId: group.id,
-              );
-            },
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: _GradientFAB(
         onPressed: () => _showCreateDialog(context),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          '새 리스트',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
+        label: l10n.newList,
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 
   void _showLanguageDialog(BuildContext context) {
-    showDialog(
+    final localeProvider = context.read<LocaleProvider>();
+    final current = localeProvider.locale;
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('언어 / Language'),
-        content: Column(
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
+        child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              title: const Text('한국어'),
-              trailing: const Text('🇰🇷'),
-              onTap: () => Navigator.pop(ctx),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.divider,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
             ),
-            ListTile(
-              title: const Text('English'),
-              trailing: const Text('🇺🇸'),
-              onTap: () => Navigator.pop(ctx),
+            const SizedBox(height: 20),
+            const Text(
+              'Language / 언어',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _LangOption(
+              flag: '🇰🇷',
+              label: '한국어',
+              isSelected: current.languageCode == 'ko',
+              onTap: () {
+                localeProvider.setLocale(const Locale('ko'));
+                Navigator.pop(ctx);
+              },
+            ),
+            const SizedBox(height: 8),
+            _LangOption(
+              flag: '🇺🇸',
+              label: 'English',
+              isSelected: current.languageCode == 'en',
+              onTap: () {
+                localeProvider.setLocale(const Locale('en'));
+                Navigator.pop(ctx);
+              },
             ),
           ],
         ),
@@ -103,6 +120,216 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+class _HomeHeader extends StatelessWidget {
+  final int listCount;
+  final AppLocalizations l10n;
+  final VoidCallback onLanguageTap;
+
+  const _HomeHeader({
+    required this.listCount,
+    required this.l10n,
+    required this.onLanguageTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.accent, Color(0xFF9C8FFF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      padding: EdgeInsets.fromLTRB(24, top + 20, 16, 24),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.swipe_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              listCount == 0 ? l10n.noListsYet : l10n.listCount(listCount),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.language_rounded, color: Colors.white),
+            onPressed: onLanguageTap,
+            tooltip: l10n.languageSettings,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LangOption extends StatelessWidget {
+  final String flag;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _LangOption({
+    required this.flag,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.accent.withValues(alpha: 0.1)
+              : AppColors.divider,
+          borderRadius: BorderRadius.circular(14),
+          border: isSelected
+              ? Border.all(color: AppColors.accent, width: 2)
+              : null,
+        ),
+        child: Row(
+          children: [
+            Text(flag, style: const TextStyle(fontSize: 22)),
+            const SizedBox(width: 12),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? AppColors.accent : AppColors.textPrimary,
+              ),
+            ),
+            const Spacer(),
+            if (isSelected)
+              const Icon(Icons.check_circle_rounded,
+                  color: AppColors.accent, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  final AppLocalizations l10n;
+
+  const _EmptyState({required this.l10n});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.accent.withValues(alpha: 0.15),
+                    const Color(0xFF9C8FFF).withValues(alpha: 0.15),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.playlist_add_rounded,
+                size: 52,
+                color: AppColors.accent,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.noLists,
+              style: const TextStyle(
+                fontSize: 15,
+                color: AppColors.textSecondary,
+                height: 1.6,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GradientFAB extends StatelessWidget {
+  final VoidCallback onPressed;
+  final String label;
+
+  const _GradientFAB({required this.onPressed, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppColors.accent, Color(0xFF9C8FFF)],
+          ),
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.accent.withValues(alpha: 0.45),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.add_rounded, color: Colors.white, size: 22),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _GroupCard extends StatelessWidget {
   final String groupId;
 
@@ -110,6 +337,7 @@ class _GroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Consumer<ListProvider>(
       builder: (context, provider, _) {
         final group = provider.groups.firstWhere((g) => g.id == groupId);
@@ -132,16 +360,16 @@ class _GroupCard extends StatelessWidget {
               builder: (ctx) => AlertDialog(
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
-                title: const Text('리스트 삭제'),
-                content: Text('"${group.name}"을(를) 삭제할까요?'),
+                title: Text(l10n.deleteListTitle),
+                content: Text(l10n.deleteListMessage(group.name)),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('아니요')),
+                      child: Text(l10n.no)),
                   TextButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: Text('삭제',
-                          style: TextStyle(color: AppColors.swipeUp))),
+                      child: Text(l10n.delete,
+                          style: const TextStyle(color: AppColors.swipeUp))),
                 ],
               ),
             );
@@ -160,71 +388,103 @@ class _GroupCard extends StatelessWidget {
             },
             onLongPress: () => _showEditSheet(context, group.id),
             child: Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(20),
+              margin: const EdgeInsets.only(bottom: 14),
               decoration: BoxDecoration(
                 color: AppColors.card,
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.cardBorder, width: 1),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.shadow,
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
+                    blurRadius: 12,
+                    offset: const Offset(0, 3),
                   ),
                 ],
               ),
-              child: Row(
-                children: [
-                  // Emoji
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: AppColors.divider,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Center(
-                      child: Text(
-                        group.emoji,
-                        style: const TextStyle(fontSize: 28),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.accent.withValues(alpha: 0.12),
+                            const Color(0xFF9C8FFF).withValues(alpha: 0.12),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Center(
+                        child: Text(
+                          group.emoji,
+                          style: const TextStyle(fontSize: 26),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  // Name & progress text
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          group.name,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            group.name,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${group.doneItems}/${group.totalItems} 완료',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  l10n.progress(group.doneItems, group.totalItems),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (group.totalItems > 0) ...[
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: LinearProgressIndicator(
+                                      value: group.progress,
+                                      minHeight: 4,
+                                      backgroundColor: AppColors.divider,
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                              AppColors.swipeRight),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  // Circular progress
-                  CircularProgressWidget(
-                    done: group.doneItems,
-                    total: group.totalItems,
-                    size: 48,
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.chevron_right_rounded,
-                      color: AppColors.textSecondary),
-                ],
+                    const SizedBox(width: 12),
+                    CircularProgressWidget(
+                      done: group.doneItems,
+                      total: group.totalItems,
+                      size: 44,
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.chevron_right_rounded,
+                        color: AppColors.textSecondary, size: 20),
+                  ],
+                ),
               ),
             ),
           ),
@@ -263,8 +523,9 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return _BottomSheetScaffold(
-      title: '새 리스트 만들기',
+      title: l10n.newList,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -274,7 +535,7 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
                 width: 70,
                 child: TextField(
                   controller: _emojiController,
-                  decoration: const InputDecoration(labelText: '이모지'),
+                  decoration: InputDecoration(labelText: l10n.emoji),
                   style: const TextStyle(fontSize: 24),
                   textAlign: TextAlign.center,
                   maxLength: 2,
@@ -285,25 +546,27 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
               Expanded(
                 child: TextField(
                   controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: '리스트 이름',
-                    hintText: '예: 도쿄 여행 짐싸기',
+                  decoration: InputDecoration(
+                    labelText: l10n.listName,
+                    hintText: l10n.listNameHint,
                   ),
                   textCapitalization: TextCapitalization.sentences,
                   autofocus: true,
+                  onSubmitted: (_) => _create(),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          // Quick emoji presets
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
-            children: ['✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️']
+            runSpacing: 8,
+            children: ['✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯']
                 .map((e) => GestureDetector(
                       onTap: () =>
                           setState(() => _emojiController.text = e),
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
@@ -327,7 +590,7 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _create,
-              child: const Text('만들기'),
+              child: Text(l10n.create),
             ),
           ),
         ],
@@ -374,8 +637,9 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return _BottomSheetScaffold(
-      title: '리스트 편집',
+      title: l10n.editList,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -385,7 +649,7 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
                 width: 70,
                 child: TextField(
                   controller: _emojiController,
-                  decoration: const InputDecoration(labelText: '이모지'),
+                  decoration: InputDecoration(labelText: l10n.emoji),
                   style: const TextStyle(fontSize: 24),
                   textAlign: TextAlign.center,
                   maxLength: 2,
@@ -396,8 +660,9 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
               Expanded(
                 child: TextField(
                   controller: _nameController,
-                  decoration: const InputDecoration(labelText: '리스트 이름'),
+                  decoration: InputDecoration(labelText: l10n.listName),
                   autofocus: true,
+                  onSubmitted: (_) => _save(),
                 ),
               ),
             ],
@@ -407,7 +672,7 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _save,
-              child: const Text('저장'),
+              child: Text(l10n.save),
             ),
           ),
         ],
@@ -458,11 +723,14 @@ class _BottomSheetScaffold extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            Text(title,
-                style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary)),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
             const SizedBox(height: 20),
             child,
           ],

@@ -1,6 +1,7 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../l10n/app_localizations.dart';
 import '../models/list_group.dart';
 import '../providers/list_provider.dart';
 import '../theme/app_colors.dart';
@@ -64,12 +65,12 @@ class _SwipeScreenState extends State<SwipeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Consumer<ListProvider>(
       builder: (context, provider, _) {
         final group = provider.getGroup(widget.groupId);
         final queue = group.swipeQueue;
 
-        // Check if all done
         final allDone = queue.isEmpty && group.totalItems > 0;
         final noItems = group.totalItems == 0;
 
@@ -77,13 +78,13 @@ class _SwipeScreenState extends State<SwipeScreen> {
           appBar: AppBar(
             title: Row(
               children: [
-                Text(group.emoji, style: const TextStyle(fontSize: 22)),
+                Text(group.emoji, style: const TextStyle(fontSize: 20)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     group.name,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 18),
+                    style: const TextStyle(fontSize: 17),
                   ),
                 ),
               ],
@@ -91,7 +92,7 @@ class _SwipeScreenState extends State<SwipeScreen> {
             actions: [
               IconButton(
                 icon: const Icon(Icons.list_rounded),
-                tooltip: '목록 보기',
+                tooltip: l10n.listView,
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -106,16 +107,17 @@ class _SwipeScreenState extends State<SwipeScreen> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16)),
                 onSelected: (value) {
-                  if (value == 'reset') _confirmReset(context, provider);
+                  if (value == 'reset') _confirmReset(context, provider, l10n);
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'reset',
                     child: Row(
                       children: [
-                        Icon(Icons.refresh_rounded, color: AppColors.swipeLeft),
-                        SizedBox(width: 12),
-                        Text('전체 초기화'),
+                        const Icon(Icons.refresh_rounded,
+                            color: AppColors.swipeLeft),
+                        const SizedBox(width: 12),
+                        Text(l10n.reset),
                       ],
                     ),
                   ),
@@ -126,12 +128,11 @@ class _SwipeScreenState extends State<SwipeScreen> {
           body: Stack(
             children: [
               if (noItems)
-                _emptyState()
+                _emptyState(l10n)
               else if (allDone || _showAllDone)
-                _allDoneState(context, provider, group)
+                _allDoneState(context, provider, group, l10n)
               else
-                _swipeState(context, provider, group, queue),
-              // Confetti
+                _swipeState(context, provider, group, queue, l10n),
               Align(
                 alignment: Alignment.topCenter,
                 child: ConfettiWidget(
@@ -161,13 +162,12 @@ class _SwipeScreenState extends State<SwipeScreen> {
   }
 
   Widget _swipeState(BuildContext context, ListProvider provider,
-      ListGroup group, List<dynamic> queue) {
+      ListGroup group, List<dynamic> queue, AppLocalizations l10n) {
     final currentItem = queue.first;
     final remaining = queue.length;
 
     return Column(
       children: [
-        // Progress bar
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
           child: Column(
@@ -176,18 +176,22 @@ class _SwipeScreenState extends State<SwipeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${group.doneItems}/${group.totalItems} 완료',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w500,
+                  Flexible(
+                    child: Text(
+                      l10n.progress(group.doneItems, group.totalItems),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '${(group.progress * 100).toStringAsFixed(0)}%',
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       color: AppColors.swipeRight,
                       fontWeight: FontWeight.w700,
                     ),
@@ -208,17 +212,14 @@ class _SwipeScreenState extends State<SwipeScreen> {
             ],
           ),
         ),
-        // Card stack
         Expanded(
           child: Stack(
             alignment: Alignment.center,
             children: [
-              // Background shadow cards
               if (queue.length >= 3)
                 _shadowCard(offset: const Offset(0, -12), scale: 0.88),
               if (queue.length >= 2)
                 _shadowCard(offset: const Offset(0, -6), scale: 0.94),
-              // Active card
               SwipeCardWidget(
                 key: ValueKey(currentItem.id),
                 item: currentItem,
@@ -258,8 +259,8 @@ class _SwipeScreenState extends State<SwipeScreen> {
     );
   }
 
-  Widget _allDoneState(
-      BuildContext context, ListProvider provider, ListGroup group) {
+  Widget _allDoneState(BuildContext context, ListProvider provider,
+      ListGroup group, AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -268,19 +269,20 @@ class _SwipeScreenState extends State<SwipeScreen> {
           children: [
             const Text('🎉', style: TextStyle(fontSize: 72)),
             const SizedBox(height: 24),
-            const Text(
-              '모두 완료했어요!',
-              style: TextStyle(
-                fontSize: 28,
+            Text(
+              l10n.congratulations,
+              style: const TextStyle(
+                fontSize: 26,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
             Text(
-              '${group.name}의 모든 항목을 완료했습니다.',
+              l10n.allItemsDone,
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 15,
                 color: AppColors.textSecondary,
               ),
               textAlign: TextAlign.center,
@@ -294,7 +296,7 @@ class _SwipeScreenState extends State<SwipeScreen> {
                   setState(() => _showAllDone = false);
                 },
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('전체 초기화'),
+                label: Text(l10n.reset),
               ),
             ),
           ],
@@ -303,17 +305,29 @@ class _SwipeScreenState extends State<SwipeScreen> {
     );
   }
 
-  Widget _emptyState() {
+  Widget _emptyState(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          Text('📭', style: TextStyle(fontSize: 64)),
-          SizedBox(height: 16),
+        children: [
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.inbox_rounded,
+              size: 44,
+              color: AppColors.accent,
+            ),
+          ),
+          const SizedBox(height: 20),
           Text(
-            '항목이 없어요.\n+ 버튼을 눌러 추가해보세요.',
-            style: TextStyle(
-              fontSize: 16,
+            l10n.noItems,
+            style: const TextStyle(
+              fontSize: 15,
               color: AppColors.textSecondary,
               height: 1.6,
             ),
@@ -324,26 +338,27 @@ class _SwipeScreenState extends State<SwipeScreen> {
     );
   }
 
-  void _confirmReset(BuildContext context, ListProvider provider) {
+  void _confirmReset(
+      BuildContext context, ListProvider provider, AppLocalizations l10n) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('전체 초기화'),
-        content: const Text('모든 항목을 미완료로 초기화할까요?'),
+        title: Text(l10n.reset),
+        content: Text(l10n.resetConfirm),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('취소')),
+              child: Text(l10n.cancel)),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               provider.resetGroup(widget.groupId);
               setState(() => _showAllDone = false);
             },
-            child: const Text('네, 초기화',
-                style: TextStyle(color: AppColors.swipeLeft)),
+            child: Text(l10n.resetConfirmYes,
+                style: const TextStyle(color: AppColors.swipeLeft)),
           ),
         ],
       ),
@@ -379,6 +394,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -403,15 +419,18 @@ class _AddItemSheetState extends State<_AddItemSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text('항목 추가',
-                style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary)),
+            Text(
+              l10n.addItem,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: _controller,
-              decoration: const InputDecoration(hintText: '항목 이름...'),
+              decoration: InputDecoration(hintText: l10n.itemNameHint),
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
               onSubmitted: (_) => _add(),
@@ -421,7 +440,7 @@ class _AddItemSheetState extends State<_AddItemSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _add,
-                child: const Text('추가'),
+                child: Text(l10n.add),
               ),
             ),
           ],

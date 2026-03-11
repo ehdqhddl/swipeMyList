@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../models/list_item.dart';
 
@@ -133,15 +134,16 @@ class _SwipeCardWidgetState extends State<SwipeCardWidget>
         _ => Icons.check,
       };
 
-  String _overlayLabel(BuildContext context) => switch (_direction) {
-        SwipeDirection.right => '완료',
-        SwipeDirection.left => '나중에',
-        SwipeDirection.up => '삭제',
+  String _overlayLabel(AppLocalizations l10n) => switch (_direction) {
+        SwipeDirection.right => l10n.swipeRight,
+        SwipeDirection.left => l10n.swipeLeft,
+        SwipeDirection.up => l10n.swipeUp,
         _ => '',
       };
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final overlayOpacity = ((_offset.distance - 30) / 70).clamp(0.0, 1.0);
     final screenWidth = MediaQuery.of(context).size.width;
     final cardWidth = screenWidth - 48;
@@ -162,7 +164,6 @@ class _SwipeCardWidgetState extends State<SwipeCardWidget>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Card
             Container(
               width: cardWidth,
               height: cardHeight,
@@ -188,7 +189,6 @@ class _SwipeCardWidgetState extends State<SwipeCardWidget>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Remaining badge
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
@@ -197,7 +197,7 @@ class _SwipeCardWidgetState extends State<SwipeCardWidget>
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        '${widget.remaining}개 남음',
+                        l10n.remaining(widget.remaining),
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
@@ -206,37 +206,36 @@ class _SwipeCardWidgetState extends State<SwipeCardWidget>
                       ),
                     ),
                     const SizedBox(height: 32),
-                    // Item name
                     Text(
                       widget.item.name,
                       style: const TextStyle(
-                        fontSize: 28,
+                        fontSize: 26,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                         height: 1.3,
                       ),
                       textAlign: TextAlign.center,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 48),
-                    // Swipe hints
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _hint(Icons.arrow_back_rounded, AppColors.swipeLeft,
-                            '나중에'),
+                            l10n.swipeLeft),
                         const SizedBox(width: 24),
                         _hint(Icons.arrow_upward_rounded, AppColors.swipeUp,
-                            '삭제'),
+                            l10n.swipeUp),
                         const SizedBox(width: 24),
                         _hint(Icons.arrow_forward_rounded, AppColors.swipeRight,
-                            '완료'),
+                            l10n.swipeRight),
                       ],
                     ),
                   ],
                 ),
               ),
             ),
-            // Overlay feedback
             if (_direction != SwipeDirection.none && overlayOpacity > 0)
               Positioned.fill(
                 child: Opacity(
@@ -254,10 +253,10 @@ class _SwipeCardWidgetState extends State<SwipeCardWidget>
                         Icon(_overlayIcon, color: Colors.white, size: 64),
                         const SizedBox(height: 12),
                         Text(
-                          _overlayLabel(context),
+                          _overlayLabel(l10n),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 24,
+                            fontSize: 22,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
