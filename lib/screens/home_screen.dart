@@ -572,7 +572,12 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
   final _nameController = TextEditingController();
   String _selectedEmoji = '📝';
 
-  static const _emojiList = ['📝', '✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯'];
+  static const _emojiList = [
+    '📝', '✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯',
+    '🏠', '🚗', '🎵', '🎨', '💼', '🐶', '🌱', '💰', '🎁', '🏋️', '🧹',
+    '📸', '🎬', '🍕', '☕', '🧳', '🎓', '💻', '🛠️', '🌍', '🎂', '🏃',
+    '🧘', '🛁', '🌙', '⭐', '❤️', '🎤', '🎸', '🌸',
+  ];
 
   @override
   void dispose() {
@@ -677,7 +682,12 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
   late final TextEditingController _nameController;
   late String _selectedEmoji;
 
-  static const _emojiList = ['📝', '✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯'];
+  static const _emojiList = [
+    '📝', '✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯',
+    '🏠', '🚗', '🎵', '🎨', '💼', '🐶', '🌱', '💰', '🎁', '🏋️', '🧹',
+    '📸', '🎬', '🍕', '☕', '🧳', '🎓', '💻', '🛠️', '🌍', '🎂', '🏃',
+    '🧘', '🛁', '🌙', '⭐', '❤️', '🎤', '🎸', '🌸',
+  ];
 
   @override
   void initState() {
