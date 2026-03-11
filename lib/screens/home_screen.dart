@@ -572,13 +572,6 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
   final _nameController = TextEditingController();
   String _selectedEmoji = '📝';
 
-  static const _emojiList = [
-    '📝', '✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯',
-    '🏠', '🚗', '🎵', '🎨', '💼', '🐶', '🌱', '💰', '🎁', '🏋️', '🧹',
-    '📸', '🎬', '🍕', '☕', '🧳', '🎓', '💻', '🛠️', '🌍', '🎂', '🏃',
-    '🧘', '🛁', '🌙', '⭐', '❤️', '🎤', '🎸', '🌸',
-  ];
-
   @override
   void dispose() {
     _nameController.dispose();
@@ -623,31 +616,9 @@ class _CreateGroupSheetState extends State<_CreateGroupSheet> {
             ],
           ),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _emojiList
-                .map((e) => GestureDetector(
-                      onTap: () => setState(() => _selectedEmoji = e),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 150),
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: _selectedEmoji == e
-                              ? AppColors.accent.withValues(alpha: 0.15)
-                              : AppColors.divider,
-                          borderRadius: BorderRadius.circular(12),
-                          border: _selectedEmoji == e
-                              ? Border.all(color: AppColors.accent, width: 2)
-                              : null,
-                        ),
-                        child: Center(
-                          child: Text(e, style: const TextStyle(fontSize: 22)),
-                        ),
-                      ),
-                    ))
-                .toList(),
+          _EmojiPicker(
+            selectedEmoji: _selectedEmoji,
+            onChanged: (e) => setState(() => _selectedEmoji = e),
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -682,19 +653,12 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
   late final TextEditingController _nameController;
   late String _selectedEmoji;
 
-  static const _emojiList = [
-    '📝', '✈️', '🛒', '💪', '📚', '🏕️', '🎮', '💊', '🏖️', '🍽️', '🎯',
-    '🏠', '🚗', '🎵', '🎨', '💼', '🐶', '🌱', '💰', '🎁', '🏋️', '🧹',
-    '📸', '🎬', '🍕', '☕', '🧳', '🎓', '💻', '🛠️', '🌍', '🎂', '🏃',
-    '🧘', '🛁', '🌙', '⭐', '❤️', '🎤', '🎸', '🌸',
-  ];
-
   @override
   void initState() {
     super.initState();
     final group = context.read<ListProvider>().getGroup(widget.groupId);
     _nameController = TextEditingController(text: group.name);
-    _selectedEmoji = _emojiList.contains(group.emoji) ? group.emoji : _emojiList.first;
+    _selectedEmoji = group.emoji;
   }
 
   @override
@@ -737,31 +701,9 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
             ],
           ),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _emojiList
-                .map((e) => GestureDetector(
-                      onTap: () => setState(() => _selectedEmoji = e),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 150),
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: _selectedEmoji == e
-                              ? AppColors.accent.withValues(alpha: 0.15)
-                              : AppColors.divider,
-                          borderRadius: BorderRadius.circular(12),
-                          border: _selectedEmoji == e
-                              ? Border.all(color: AppColors.accent, width: 2)
-                              : null,
-                        ),
-                        child: Center(
-                          child: Text(e, style: const TextStyle(fontSize: 22)),
-                        ),
-                      ),
-                    ))
-                .toList(),
+          _EmojiPicker(
+            selectedEmoji: _selectedEmoji,
+            onChanged: (e) => setState(() => _selectedEmoji = e),
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -781,6 +723,113 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
     if (name.isEmpty) return;
     context.read<ListProvider>().updateGroup(widget.groupId, name, _selectedEmoji);
     Navigator.pop(context);
+  }
+}
+
+class _EmojiPicker extends StatefulWidget {
+  final String selectedEmoji;
+  final ValueChanged<String> onChanged;
+
+  const _EmojiPicker({required this.selectedEmoji, required this.onChanged});
+
+  @override
+  State<_EmojiPicker> createState() => _EmojiPickerState();
+}
+
+class _EmojiPickerState extends State<_EmojiPicker> {
+  static const _categories = [
+    ('일상', ['📝', '🏠', '🚗', '🛒', '🧹', '🛁', '💰', '🎁', '📱', '🔑', '💡', '🖨️']),
+    ('여행', ['✈️', '🏕️', '🏖️', '🧳', '🌍', '🏔️', '🚢', '🗺️', '🚂', '🏨', '🎡', '🌅']),
+    ('운동', ['💪', '🏋️', '🏃', '🧘', '⚽', '🏊', '🚴', '🎽', '🥊', '🏸', '⛷️', '🧗']),
+    ('음식', ['🍽️', '🍕', '☕', '🎂', '🥗', '🍜', '🍱', '🥩', '🍣', '🧃', '🍰', '🥐']),
+    ('취미', ['🎮', '🎵', '🎨', '🎬', '🎤', '🎸', '📸', '📚', '🎭', '🎲', '🎯', '🪁']),
+    ('일/학습', ['💼', '💻', '🎓', '🛠️', '📊', '✏️', '📋', '🔬', '📐', '🗂️', '📌', '🖊️']),
+    ('감성', ['🌱', '🌸', '🌙', '⭐', '❤️', '🐶', '🌺', '🦋', '🌈', '🕯️', '🧸', '🪴']),
+  ];
+
+  int _tabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // 현재 선택된 이모지가 속한 카테고리 탭으로 초기화
+    for (int i = 0; i < _categories.length; i++) {
+      if (_categories[i].$2.contains(widget.selectedEmoji)) {
+        _tabIndex = i;
+        break;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final emojis = _categories[_tabIndex].$2;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 카테고리 탭
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: List.generate(_categories.length, (i) {
+              final label = _categories[i].$1;
+              final isSelected = _tabIndex == i;
+              return GestureDetector(
+                onTap: () => setState(() => _tabIndex = i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  margin: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.accent
+                        : AppColors.divider,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected ? Colors.white : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+        const SizedBox(height: 12),
+        // 이모지 그리드
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: emojis.map((e) {
+            final isSelected = widget.selectedEmoji == e;
+            return GestureDetector(
+              onTap: () => widget.onChanged(e),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.accent.withValues(alpha: 0.15)
+                      : AppColors.divider,
+                  borderRadius: BorderRadius.circular(12),
+                  border: isSelected
+                      ? Border.all(color: AppColors.accent, width: 2)
+                      : null,
+                ),
+                child: Center(
+                  child: Text(e, style: const TextStyle(fontSize: 22)),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
   }
 }
 
