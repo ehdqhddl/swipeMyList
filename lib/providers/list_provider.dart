@@ -97,6 +97,15 @@ class ListProvider extends ChangeNotifier {
     _save();
   }
 
+  void resetPending(String groupId) {
+    final g = _groups.firstWhere((g) => g.id == groupId);
+    for (final item in g.items) {
+      if (item.isPending) item.isPending = false;
+    }
+    notifyListeners();
+    _save();
+  }
+
   void updateItemName(String groupId, String itemId, String newName) {
     final g = _groups.firstWhere((g) => g.id == groupId);
     final item = g.items.firstWhere((i) => i.id == itemId);

@@ -141,4 +141,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noListsYet => 'Create your first list';
+
+  @override
+  String get roundComplete => 'Round Complete!';
+
+  @override
+  String roundCompleteDesc(int count) {
+    return '$count items are still pending.';
+  }
+
+  @override
+  String get backToList => 'Back to List';
+
+  @override
+  String get showFromStart => 'Show from Beginning';
 }

@@ -80,8 +80,9 @@ class _SwipeScreenState extends State<SwipeScreen> {
         final group = provider.getGroup(widget.groupId);
         final queue = group.swipeQueue;
 
-        final allDone = queue.isEmpty && group.totalItems > 0;
         final noItems = group.totalItems == 0;
+        final allDone = queue.isEmpty && group.totalItems > 0;
+        final hasPendingOnly = group.activeItems.isEmpty && group.pendingItems.isNotEmpty;
 
         return Scaffold(
           appBar: AppBar(
@@ -138,6 +139,8 @@ class _SwipeScreenState extends State<SwipeScreen> {
             children: [
               if (noItems)
                 _emptyState(l10n)
+              else if (hasPendingOnly)
+                _roundCompleteState(context, provider, group, l10n)
               else if (allDone || _showAllDone)
                 _allDoneState(context, provider, group, l10n)
               else
@@ -266,6 +269,72 @@ class _SwipeScreenState extends State<SwipeScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _roundCompleteState(BuildContext context, ListProvider provider,
+      ListGroup group, AppLocalizations l10n) {
+    final pendingCount = group.pendingItems.length;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: AppColors.swipeLeft.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.hourglass_bottom_rounded,
+                size: 52,
+                color: AppColors.swipeLeft,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.roundComplete,
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.roundCompleteDesc(pendingCount),
+              style: const TextStyle(
+                fontSize: 15,
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 48),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  provider.resetPending(widget.groupId);
+                  setState(() => _showAllDone = false);
+                },
+                child: Text(l10n.showFromStart),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.backToList),
+              ),
+            ),
+          ],
         ),
       ),
     );

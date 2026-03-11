@@ -135,4 +135,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noListsYet => '첫 리스트를 만들어보세요';
+
+  @override
+  String get roundComplete => '한 바퀴 완료!';
+
+  @override
+  String roundCompleteDesc(int count) {
+    return '$count개 항목이 아직 남아있어요.';
+  }
+
+  @override
+  String get backToList => '목록으로 돌아가기';
+
+  @override
+  String get showFromStart => '처음부터 보기';
 }

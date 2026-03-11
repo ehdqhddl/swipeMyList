@@ -60,5 +60,14 @@
       "count": {"type": "int"}
     }
   },
-  "noListsYet": "첫 리스트를 만들어보세요"
+  "noListsYet": "첫 리스트를 만들어보세요",
+  "roundComplete": "한 바퀴 완료!",
+  "roundCompleteDesc": "{count}개 항목이 아직 남아있어요.",
+  "@roundCompleteDesc": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "backToList": "목록으로 돌아가기",
+  "showFromStart": "처음부터 보기"
 }

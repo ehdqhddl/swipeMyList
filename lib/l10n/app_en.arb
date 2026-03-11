@@ -60,5 +60,14 @@
       "count": {"type": "int"}
     }
   },
-  "noListsYet": "Create your first list"
+  "noListsYet": "Create your first list",
+  "roundComplete": "Round Complete!",
+  "roundCompleteDesc": "{count} items are still pending.",
+  "@roundCompleteDesc": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "backToList": "Back to List",
+  "showFromStart": "Show from Beginning"
 }

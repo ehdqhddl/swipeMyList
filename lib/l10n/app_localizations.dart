@@ -337,6 +337,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create your first list'**
   String get noListsYet;
+
+  /// No description provided for @roundComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Round Complete!'**
+  String get roundComplete;
+
+  /// No description provided for @roundCompleteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items are still pending.'**
+  String roundCompleteDesc(int count);
+
+  /// No description provided for @backToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to List'**
+  String get backToList;
+
+  /// No description provided for @showFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Show from Beginning'**
+  String get showFromStart;
 }
 
 class _AppLocalizationsDelegate
