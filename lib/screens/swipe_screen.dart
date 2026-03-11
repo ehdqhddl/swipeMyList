@@ -222,7 +222,9 @@ class _SwipeScreenState extends State<SwipeScreen> {
           ),
         ),
         Expanded(
-          child: Stack(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 16),
+            child: Stack(
             alignment: Alignment.center,
             children: [
               if (queue.length >= 3)
@@ -238,6 +240,7 @@ class _SwipeScreenState extends State<SwipeScreen> {
                 onDelete: () => _handleDelete(provider, currentItem.id),
               ),
             ],
+            ),
           ),
         ),
       ],

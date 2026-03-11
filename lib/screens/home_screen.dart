@@ -28,7 +28,7 @@ class HomeScreen extends StatelessWidget {
             child: groups.isEmpty
                 ? _EmptyState(l10n: l10n)
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                    padding: EdgeInsets.fromLTRB(20, 8, 20, 100 + MediaQuery.of(context).padding.bottom),
                     itemCount: groups.length,
                     itemBuilder: (context, index) {
                       final group = groups[index];
